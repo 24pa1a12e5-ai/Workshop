@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furfurinagar Fun Bot - Comic Edition</title>
+    
+    <!-- Import Bubbly Cartoon Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & PALETTE --- */
+        :root {
+            --motu-red: #ff5252;
+            --patlu-yellow: #ffeb3b;
+            --tunic-green: #69f0ae;
+            --sky-blue: #40c4ff;
+            --samosa-gold: #ffca28;
+            --bubble-white: #ffffff;
+            --text-dark: #37474f;
+            --shadow-soft: rgba(0, 0, 0, 0.1);
+            --comic-border: 3px solid #000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: radial-gradient(circle, #ffca28 10%, #ff6f00 90%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- POP ART BACKGROUND --- */
+        .pop-art-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(#ffffff 20%, transparent 20%);
+            background-color: transparent;
+            background-position: 0 0;
+            background-size: 30px 30px;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* --- BACKGROUND SNACKS ANIMATION --- */
+        #snack-container {
+            position: absolute;
+            width: 100%; height: 100%;
+            top: 0; left: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .snack {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.7;
+            filter: drop-shadow(3px 3px 0px rgba(0,0,0,0.2));
+            animation: floatUp linear infinite;
+        }
+
+        /* --- MAIN CHAT CONTAINER --- */
+        .chat-wrapper {
+            width: 90%;
+            max-width: 500px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 30px;
+            border: var(--comic-border);
+            box-shadow: 15px 15px 0px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            position: relative;
+            /* Jelly Animation */
+            animation: jellyFloat 6s ease-in-out infinite;
+        }
+
+        /* --- HEADER --- */
+        .chat-header {
+            background: var(--patlu-yellow);
+            padding: 15px 20px;
+            border-radius: 27px 27px 0 0;
+            text-align: center;
+            border-bottom: var(--comic-border);
+            position: relative;
+            z-index: 2;
+        }
+
+        .chat-header h1 {
+            font-family: 'Bangers', cursive;
+            color: var(--motu-red);
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px #000;
+            transform: rotate(-2deg);
+        }
+
+        .chat-header .status {
+            font-family: 'Comic Neue', cursive;
+            font-size: 1rem;
+            color: #000;
+            font-weight: 700;
+            background: white;
+            padding: 2px 10px;
+            border-radius: 15px;
+            display: inline-block;
+            border: 2px solid black;
+            margin-top: 5px;
+        }
+
+        /* --- CHAT BODY --- */
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--motu-red) transparent;
+        }
+
+        /* --- BUBBLES & SYMBOLS --- */
+        .message-row {
+            display: flex;
+            width: 100%;
+            opacity: 0;
+            transform: scale(0);
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            line-height: 1.3;
+            position: relative;
+            color: #000;
+            border: var(--comic-border);
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.1);
+            animation: floatBubble 4s ease-in-out infinite; 
+            font-family: 'Comic Neue', cursive;
+            font-weight: 700;
+        }
+
+        /* Bot Style */
+        .message-row.bot { justify-content: flex-start; }
+        .message-row.bot .message-bubble {
+            background: var(--bubble-white);
+            border-bottom-left-radius: 0;
+        }
+        .avatar {
+            font-size: 2.5rem;
+            margin-right: -10px;
+            z-index: 2;
+            filter: drop-shadow(3px 3px 0 #000);
+            /* Removed bounce animation to stop the "dancing" */
+            /* animation: bounceAvatar 2s infinite; */ 
+        }
+
+        /* User Style */
+        .message-row.user { justify-content: flex-end; }
+        .message-row.user .message-bubble {
+            background: var(--sky-blue);
+            color: white;
+            border-bottom-right-radius: 0;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        /* SYMBOLIC MESSAGES (Giant Icons) */
+        .message-bubble.symbolic {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            font-size: 4rem;
+            padding: 0;
+            animation: spinPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* NEW: Style for GIFs inside bubbles */
+        .message-bubble img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 2px solid rgba(0,0,0,0.1);
+            display: block;
+            min-height: 150px; /* Placeholder space */
+            background: #eee;
+        }
+
+        /* COMIC BURST (For loud bot responses) */
+        .message-bubble.burst {
+            background: var(--motu-red);
+            color: var(--patlu-yellow);
+            clip-path: polygon(0% 15%, 15% 15%, 15% 0%, 85% 0%, 85% 15%, 100% 15%, 100% 85%, 85% 85%, 85% 100%, 15% 100%, 15% 85%, 0% 85%);
+            font-family: 'Bangers', cursive;
+            font-size: 1.5rem;
+            border: none;
+            box-shadow: 5px 5px 0px #000;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 0 #000;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* --- SYMBOL BAR & INPUT --- */
+        .input-wrapper {
+            background: var(--samosa-gold);
+            border-radius: 0 0 27px 27px;
+            border-top: var(--comic-border);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* NEW: Suggestion Chips Styling */
+        .chip-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none; /* Hide scrollbar */
+        }
+        .chip-container::-webkit-scrollbar { display: none; }
+
+        .chip {
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            color: var(--text-dark);
+        }
+        .chip:hover {
+            background: var(--sky-blue);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+        }
+        .chip:active { transform: translateY(0); box-shadow: 0 0 0; }
+
+        .symbol-bar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            /* margin-bottom: 10px; Removed bottom margin as chips are above */
+        }
+
+        .symbol-btn {
+            background: white;
+            border: 2px solid black;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+        }
+        .symbol-btn:hover { transform: scale(1.2) rotate(10deg); background: #fffde7; }
+        .symbol-btn:active { transform: scale(0.9); box-shadow: 0 0 0; }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 15px;
+            border: 2px solid black;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        button.send-btn {
+            width: 50px;
+            border-radius: 15px;
+            border: 2px solid black;
+            background: var(--motu-red);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px black;
+            transition: all 0.2s;
+        }
+        button.send-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 black; }
+
+        /* --- KEYFRAMES --- */
+        @keyframes jellyFloat {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            50% { transform: translateY(-5px) scale(1.02, 0.98); }
+        }
+
+        @keyframes floatBubble {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* FIXED: Added missing popIn animation so messages appear */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes spinPop {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            80% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+        }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); }
+            100% { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        /* Removed bounceAvatar keyframes to be safe */
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .chat-wrapper { width: 100%; height: 100vh; border-radius: 0; border: none; }
+            .message-bubble.symbolic { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pop-art-bg"></div>
+    <div id="snack-container"></div>
+
+    <div class="chat-wrapper">
+        <div class="chat-header">
+            <h1>ODIYAMMA BUNTY 🐻</h1>
+            <div class="status">⚡ INDIA MODE: ACTIVATED</div>
+        </div>
+
+        <div class="chat-body" id="chatBody">
+            <div class="message-row bot">
+                <div class="avatar">🐻</div>
+                <div class="message-bubble">
+                    Odiyamma! Welcome to Bunty's Den! 🍯<br>Ask me something or I will eat your biryani!
+                </div>
+            </div>
+        </div>
+
+        <div class="input-wrapper">
+            
+            <!-- NEW: Suggestion Chips Area -->
+            <div class="chip-container" id="chipContainer">
+                <!-- Chips injected via JS -->
+            </div>
+
+            <!-- Symbolic Action Bar -->
+            <div class="symbol-bar">
+                <button class="symbol-btn" onclick="sendSymbol('🥟')">🥟</button>
+                <button class="symbol-btn" onclick="sendSymbol('💡')">💡</button>
+                <button class="symbol-btn" onclick="sendSymbol('💪')">💪</button>
+                <button class="symbol-btn" onclick="sendSymbol('😂')">😂</button>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="Or type a message..." autocomplete="off">
+                <button class="send-btn" id="sendBtn">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatBody = document.getElementById('chatBody');
+        const userInput = document.getElementById('userInput');
+        const snackContainer = document.getElementById('snack-container');
+        const chipContainer = document.getElementById('chipContainer');
+
+        // --- 1. BACKGROUND SNACKS ---
+        const snacks = ['🐻', '🧸', '🐼', '🍯', '🐾', '🐝', '🍩'];
+        // ... existing createSnack function ...
+        function createSnack() {
+            const snack = document.createElement('div');
+            snack.classList.add('snack');
+            snack.textContent = snacks[Math.floor(Math.random() * snacks.length)];
+            snack.style.left = Math.random() * 100 + '%';
+            snack.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            snackContainer.appendChild(snack);
+            setTimeout(() => snack.remove(), 10000);
+        }
+        setInterval(createSnack, 1000);
+
+        // --- 2. INTERACTIVE CHIP LOGIC ---
+        const standardChips = ["Tell me a joke 🤣", "I am hungry 🥘", "Dance! 💃", "Where is Honey? 🍯"];
+        
+        function renderChips(options = standardChips) {
+            chipContainer.innerHTML = ''; // Clear existing
+            options.forEach(text => {
+                const btn = document.createElement('button');
+                btn.classList.add('chip');
+                btn.textContent = text;
+                btn.onclick = () => handleTextSubmit(text);
+                chipContainer.appendChild(btn);
+            });
+        }
+
+        // Initial Chips
+        renderChips();
+
+        // --- 3. CHAT LOGIC & RESPONSES ---
+        // Using Pollinations AI for Context-Aware Images
+        
+        // Helper to get image url with random seed
+        const getImg = (prompt) => `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?n=${Math.random()}`;
+
+        const symbolResponses = {
+            '🥟': { 
+                text: "YUMMY! 😋 But where is my Honey? 🍯<br><img src='" + getImg('yummy indian food cartoon') + "' alt='Food'>", 
+                style: "burst" 
+            },
+            '💡': { 
+                text: "I have a bright idea! 💡<br><img src='" + getImg('cartoon lightbulb idea') + "' alt='Idea'>", 
+                style: "normal" 
+            },
+            '💪': { 
+                text: "Super Strong Power! 💪🔥<br><img src='" + getImg('strong cartoon bear muscle') + "' alt='Strong'>", 
+                style: "burst" 
+            },
+            '😂': { 
+                text: "Hahaha! That is very funny! 🤣<br><img src='" + getImg('laughing cartoon bear') + "' alt='Laugh'>", 
+                style: "normal" 
+            }
+        };
+
+        // Keyword Matching for Specific Replies with DYNAMIC AI Images
+        const keywordReplies = {
+            "joke": { 
+                text: "Why did the Bear dissolve in water? Because he was polar! ❄️😂<br><img src='" + getImg('funny cartoon bear laughing') + "' alt='Funny'>", 
+                chips: ["Another Joke!", "Not funny...", "Laugh 😂"] 
+            },
+            "hungry": { 
+                text: "Odiyamma! Me too! What do you want? 🍗", 
+                chips: ["Biryani 🍛", "Samosa 🥟", "Pizza 🍕"] 
+            },
+            "biryani": { 
+                text: "Yummy! Tasty Biryani! ❤️<br><img src='" + getImg('delicious hyderabadi biryani pot realistic') + "' alt='Biryani'>", 
+                chips: ["Tasty!", "Too Spicy!"] 
+            },
+            "samosa": {
+                 text: "Hot Samosas here! 🥟<br><img src='" + getImg('indian samosa with chutney') + "' alt='Samosa'>",
+                 chips: ["Yum!", "More Sauce"]
+            },
+            "pizza": {
+                 text: "Cheese Pizza! 🍕<br><img src='" + getImg('delicious cheesy pizza') + "' alt='Pizza'>",
+                 chips: ["Yum!", "More Cheese"]
+            },
+            "dance": { 
+                text: "Let's Dance! 🕺💃<br><img src='" + getImg('cartoon bears dancing bollywood style') + "' alt='Dance'>", 
+                chips: ["Go Bunty!", "Stop it"] 
+            },
+            "honey": { 
+                text: "Honey is locked in the safe! 🍯🔐<br><img src='" + getImg('cartoon honey pot glowing') + "' alt='Honey'>", 
+                chips: ["Open safe", "Sad"] 
+            },
+            "give": {
+                text: "Odiyamma! I only have Honey and Jokes to give! 🤲<br><img src='" + getImg('cartoon bear giving gift') + "' alt='Give'>",
+                chips: ["Give Honey 🍯", "Give Joke 🤣"]
+            },
+            "money": {
+                text: "I have no money! I am broke! 💸<br><img src='" + getImg('empty wallet cartoon') + "' alt='No Money'>",
+                chips: ["Ask Dr. Jhatka", "Sad"]
+            }
+        };
+
+        const randomReplies = [
+            "Odiyamma! What are you saying? 🤔<br><img src='" + getImg('confused cartoon bear') + "' alt='Confused'>",
+            "Shh! I am sleeping! 😴<br><img src='" + getImg('sleeping cartoon bear') + "' alt='Sleep'>",
+            "Where is my Tea? ☕<br><img src='" + getImg('drinking tea cartoon bear') + "' alt='Tea'>",
+            "Calm down! Relax! 😤<br><img src='" + getImg('calm cartoon bear') + "' alt='Calm'>"
+        ];
+
+        function scrollToBottom() {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // Generic Message Adder
+        function addMessage(content, sender, type = 'normal') {
+            const row = document.createElement('div');
+            row.classList.add('message-row', sender);
+
+            if (sender === 'bot') {
+                const avatar = document.createElement('div');
+                avatar.classList.add('avatar');
+                avatar.textContent = Math.random() > 0.5 ? '🐻' : '🐼';
+                row.appendChild(avatar);
+            }
+
+            const bubble = document.createElement('div');
+            bubble.classList.add('message-bubble');
+            
+            if (type === 'symbol') bubble.classList.add('symbolic');
+            if (type === 'burst') bubble.classList.add('burst');
+
+            bubble.innerHTML = content;
+            bubble.style.animationDelay = (Math.random() * -5) + 's';
+
+            row.appendChild(bubble);
+            chatBody.appendChild(row);
+            
+            // Ensure image loading scrolls to bottom
+            const img = bubble.querySelector('img');
+            if(img) {
+                img.onload = scrollToBottom;
+            }
+            scrollToBottom();
+        }
+
+        function sendSymbol(symbol) {
+            addMessage(symbol, 'user', 'symbol');
+            setTimeout(() => {
+                const response = symbolResponses[symbol];
+                if (response) {
+                    addMessage(response.text, 'bot', response.style);
+                    renderChips(); // Reset chips
+                }
+            }, 1000);
+        }
+
+        function handleTextSubmit(inputText = null) {
+            const text = inputText || userInput.value.trim();
+            if (!text) return;
+            
+            addMessage(text, 'user');
+            userInput.value = '';
+
+            // Bot Thinking & Reply
+            setTimeout(() => {
+                let replyData = null;
+                const lowerText = text.toLowerCase();
+
+                // 1. Check Keywords
+                for (const key in keywordReplies) {
+                    if (lowerText.includes(key)) {
+                        replyData = keywordReplies[key];
+                        break;
+                    }
+                }
+
+                // 2. Normal Conversation Fallback (Dynamic Image Generation)
+                if (!replyData) {
+                    // Generate accurate image based on user text
+                    const imagePrompt = text; 
+                    const imageUrl = getImg(imagePrompt);
+                    
+                    const conversationalText = `Odiyamma! You want to talk about <b>${text}</b>? Look at this!`;
+
+                    replyData = { 
+                        text: `${conversationalText}<br><img src="${imageUrl}" alt="${text}">`, 
+                        chips: ["Cool!", "Show me more", "Funny"] 
+                    };
+                }
+
+                addMessage(replyData.text, 'bot');
+                
+                // Update Chips based on context
+                if (replyData.chips) {
+                    renderChips(replyData.chips);
+                } else {
+                    renderChips(); // Reset to default
+                }
+
+            }, 1200);
+        }
+
+        document.getElementById('sendBtn').addEventListener('click', () => handleTextSubmit());
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleTextSubmit();
+        });
+
+    </script>
+</body>
+</html>
